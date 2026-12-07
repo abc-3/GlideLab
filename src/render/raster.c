@@ -7,6 +7,30 @@
 #include <stdio.h>
 #include <math.h>
 
+#ifdef GLIDERLAB_RAYLIB
+#define Camera RaylibCamera
+#include "raylib.h"
+#undef Camera
+#include "rlgl.h"
+#include "raymath.h"
+
+static Color gpu_color(uint32_t c, int alpha) {
+    return (Color){(unsigned char)(c >> 16), (unsigned char)(c >> 8), (unsigned char)c,
+                   (unsigned char)(alpha < 0 ? 0 : (alpha > 255 ? 255 : alpha))};
+}
+
+static int gpu_clip_begin(const Framebuffer *fb) {
+    int x0 = fb->cx0 < 0 ? 0 : fb->cx0;
+    int y0 = fb->cy0 < 0 ? 0 : fb->cy0;
+    int x1 = fb->cx1 > GetScreenWidth() ? GetScreenWidth() : fb->cx1;
+    int y1 = fb->cy1 > GetScreenHeight() ? GetScreenHeight() : fb->cy1;
+    if (x1 <= x0 || y1 <= y0) return 0;
+    BeginScissorMode(x0, y0, x1 - x0, y1 - y0);
+    return 1;
+}
+
+#endif
+
 /* ------------------------------------------------------------ framebuffer */
 int fb_init(Framebuffer *fb, int w, int h) {
     memset(fb, 0, sizeof *fb);
@@ -27,6 +51,9 @@ void fb_free(Framebuffer *fb) {
 }
 
 void fb_clear(Framebuffer *fb, uint32_t c) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) ClearBackground(gpu_color(c, 255));
+#endif
     size_t n = (size_t)fb->w * fb->h;
     for (size_t i = 0; i < n; i++) fb->px[i] = c;
 }
@@ -66,10 +93,6 @@ int fb_save_ppm(const Framebuffer *fb, const char *path) {
 }
 
 /* ------------------------------------------------------------ 2D */
-static inline void put(Framebuffer *fb, int x, int y, uint32_t c) {
-    if (x < fb->cx0 || y < fb->cy0 || x >= fb->cx1 || y >= fb->cy1) return;
-    fb->px[y * fb->w + x] = c;
-}
 static inline void putb(Framebuffer *fb, int x, int y, uint32_t c, int a) {
     if (x < fb->cx0 || y < fb->cy0 || x >= fb->cx1 || y >= fb->cy1 || a <= 0) return;
     uint32_t *p = &fb->px[y * fb->w + x];
@@ -77,6 +100,15 @@ static inline void putb(Framebuffer *fb, int x, int y, uint32_t c, int a) {
 }
 
 void draw_fill_rect(Framebuffer *fb, int x, int y, int w, int h, uint32_t c) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (w > 0 && h > 0 && gpu_clip_begin(fb)) {
+            DrawRectangle(x, y, w, h, gpu_color(c, 255));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     int x0 = x < fb->cx0 ? fb->cx0 : x, y0 = y < fb->cy0 ? fb->cy0 : y;
     int x1 = x + w > fb->cx1 ? fb->cx1 : x + w, y1 = y + h > fb->cy1 ? fb->cy1 : y + h;
     for (int yy = y0; yy < y1; yy++) {
@@ -86,6 +118,15 @@ void draw_fill_rect(Framebuffer *fb, int x, int y, int w, int h, uint32_t c) {
 }
 
 void draw_blend_rect(Framebuffer *fb, int x, int y, int w, int h, uint32_t c, int a) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (w > 0 && h > 0 && gpu_clip_begin(fb)) {
+            DrawRectangle(x, y, w, h, gpu_color(c, a));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     int x0 = x < fb->cx0 ? fb->cx0 : x, y0 = y < fb->cy0 ? fb->cy0 : y;
     int x1 = x + w > fb->cx1 ? fb->cx1 : x + w, y1 = y + h > fb->cy1 ? fb->cy1 : y + h;
     for (int yy = y0; yy < y1; yy++) {
@@ -102,10 +143,30 @@ void draw_rect(Framebuffer *fb, int x, int y, int w, int h, uint32_t c) {
 }
 
 void draw_vgradient(Framebuffer *fb, int x, int y, int w, int h, uint32_t top, uint32_t bottom) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (w > 0 && h > 0 && gpu_clip_begin(fb)) {
+            DrawRectangleGradientV(x, y, w, h, gpu_color(top, 255), gpu_color(bottom, 255));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     for (int i = 0; i < h; i++) draw_fill_rect(fb, x, y + i, w, 1, mix(top, bottom, h > 1 ? (float)i / (h - 1) : 0));
 }
 
 void draw_round_rect(Framebuffer *fb, int x, int y, int w, int h, int r, uint32_t c, int alpha) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (w > 0 && h > 0 && gpu_clip_begin(fb)) {
+            float roundness = (float)r * 2.0f / (float)(h < w ? h : w);
+            DrawRectangleRounded((Rectangle){(float)x, (float)y, (float)w, (float)h}, roundness, 8,
+                                 gpu_color(c, alpha));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     if (r * 2 > h) r = h / 2;
     if (r * 2 > w) r = w / 2;
     for (int yy = 0; yy < h; yy++) {
@@ -129,6 +190,15 @@ void draw_round_rect(Framebuffer *fb, int x, int y, int w, int h, int r, uint32_
 static inline float fpart(float x) { return x - floorf(x); }
 
 void draw_line(Framebuffer *fb, float x0, float y0, float x1, float y1, uint32_t c) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (gpu_clip_begin(fb)) {
+            DrawLineEx((Vector2){x0, y0}, (Vector2){x1, y1}, 1.0f, gpu_color(c, 255));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     /* Xiaolin Wu */
     int steep = fabsf(y1 - y0) > fabsf(x1 - x0);
     if (steep) {
@@ -158,6 +228,15 @@ void draw_line(Framebuffer *fb, float x0, float y0, float x1, float y1, uint32_t
 }
 
 void draw_fill_tri2d(Framebuffer *fb, float x0, float y0, float x1, float y1, float x2, float y2, uint32_t c, int alpha) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (gpu_clip_begin(fb)) {
+            DrawTriangle((Vector2){x0, y0}, (Vector2){x1, y1}, (Vector2){x2, y2}, gpu_color(c, alpha));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     float minx = fminf(x0, fminf(x1, x2)), maxx = fmaxf(x0, fmaxf(x1, x2));
     float miny = fminf(y0, fminf(y1, y2)), maxy = fmaxf(y0, fmaxf(y1, y2));
     int ix0 = (int)floorf(minx), ix1 = (int)ceilf(maxx), iy0 = (int)floorf(miny), iy1 = (int)ceilf(maxy);
@@ -184,6 +263,15 @@ void draw_fill_tri2d(Framebuffer *fb, float x0, float y0, float x1, float y1, fl
 }
 
 void draw_thick_line(Framebuffer *fb, float x0, float y0, float x1, float y1, float w, uint32_t c) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (gpu_clip_begin(fb)) {
+            DrawLineEx((Vector2){x0, y0}, (Vector2){x1, y1}, w, gpu_color(c, 255));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     float dx = x1 - x0, dy = y1 - y0, l = sqrtf(dx * dx + dy * dy);
     if (l < 1e-4f) return;
     float nx = -dy / l * w * 0.5f, ny = dx / l * w * 0.5f;
@@ -192,6 +280,15 @@ void draw_thick_line(Framebuffer *fb, float x0, float y0, float x1, float y1, fl
 }
 
 void draw_circle(Framebuffer *fb, float cx, float cy, float r, uint32_t c) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (gpu_clip_begin(fb)) {
+            DrawCircleLinesV((Vector2){cx, cy}, r, gpu_color(c, 255));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     int n = (int)(r * 1.5f) + 12;
     float px = cx + r, py = cy;
     for (int i = 1; i <= n; i++) {
@@ -204,6 +301,15 @@ void draw_circle(Framebuffer *fb, float cx, float cy, float r, uint32_t c) {
 }
 
 void draw_fill_circle(Framebuffer *fb, float cx, float cy, float r, uint32_t c, int alpha) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (gpu_clip_begin(fb)) {
+            DrawCircleV((Vector2){cx, cy}, r, gpu_color(c, alpha));
+            EndScissorMode();
+        }
+        return;
+    }
+#endif
     int y0 = (int)floorf(cy - r - 1), y1 = (int)ceilf(cy + r + 1);
     int x0 = (int)floorf(cx - r - 1), x1 = (int)ceilf(cx + r + 1);
     for (int y = y0; y <= y1; y++)
@@ -449,6 +555,20 @@ static void raster_screen_tri(Framebuffer *fb, const Camera *cam, SV v0, SV v1, 
 
 void raster_triangle(Framebuffer *fb, const Camera *cam, const RVert *a, const RVert *b, const RVert *c, int flags,
                      int alpha, int id) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        int alpha_a = (flags & (RF_BLEND | RF_SHADOW)) ? alpha : 255;
+        rlBegin(RL_TRIANGLES);
+        const RVert *v[3] = {a, b, c};
+        for (int i = 0; i < 3; i++) {
+            uint32_t color = (flags & RF_SHADOW) ? 0x0A140A : v[i]->c;
+            rlColor4ub((unsigned char)(color >> 16), (unsigned char)(color >> 8), (unsigned char)color,
+                       (unsigned char)alpha_a);
+            rlVertex3f(v[i]->p.x, v[i]->p.y, v[i]->p.z);
+        }
+        rlEnd();
+    }
+#endif
     CV in[3] = {to_clip(cam, a->p), to_clip(cam, b->p), to_clip(cam, c->p)};
     const RVert *src[3] = {a, b, c};
     for (int i = 0; i < 3; i++) {
@@ -494,6 +614,15 @@ void raster_triangle(Framebuffer *fb, const Camera *cam, const RVert *a, const R
 }
 
 void raster_line3d(Framebuffer *fb, const Camera *cam, F3 a, F3 b, uint32_t col, int depth_test) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        rlBegin(RL_LINES);
+        rlColor4ub((unsigned char)(col >> 16), (unsigned char)(col >> 8), (unsigned char)col, 255);
+        rlVertex3f(a.x, a.y, a.z);
+        rlVertex3f(b.x, b.y, b.z);
+        rlEnd();
+    }
+#endif
     CV ca = to_clip(cam, a), cb = to_clip(cam, b);
     if (ca.zc < cam->znear && cb.zc < cam->znear) return;
     if (ca.zc < cam->znear) ca = cv_lerp(ca, cb, (cam->znear - ca.zc) / (cb.zc - ca.zc));

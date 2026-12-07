@@ -10,6 +10,56 @@
 #include <math.h>
 #include <pthread.h>
 
+#ifdef GLIDERLAB_RAYLIB
+#define Camera RaylibCamera
+#define Mesh RaylibMesh
+#define Material RaylibMaterial
+#include "raylib.h"
+#undef Material
+#undef Mesh
+#undef Camera
+#include "rlgl.h"
+#include "raymath.h"
+
+static void gpu_scene_begin(const Camera *cam) {
+    F3 f = f3(cam->view.m[2][0], cam->view.m[2][1], cam->view.m[2][2]);
+    F3 u = f3(cam->view.m[1][0], cam->view.m[1][1], cam->view.m[1][2]);
+    Camera3D rc = {
+        .position = {cam->eye.x, cam->eye.y, cam->eye.z},
+        .target = {cam->eye.x + f.x, cam->eye.y + f.y, cam->eye.z + f.z},
+        .up = {u.x, u.y, u.z},
+        .fovy = cam->ortho ? cam->ortho_scale * 2.0f : cam->fov_y * RAD2DEG,
+        .projection = cam->ortho ? CAMERA_ORTHOGRAPHIC : CAMERA_PERSPECTIVE,
+    };
+    BeginMode3D(rc);
+    float aspect = (float)cam->vw / (float)(cam->vh > 0 ? cam->vh : 1);
+    float near = cam->znear > 0 ? cam->znear : 0.01f;
+    float far = cam->zfar > near ? cam->zfar : 10000.0f;
+    Matrix projection = cam->ortho
+                            ? MatrixOrtho(-cam->ortho_scale * aspect, cam->ortho_scale * aspect, -cam->ortho_scale,
+                                          cam->ortho_scale, near, far)
+                            : MatrixPerspective(cam->fov_y, aspect, near, far);
+    rlSetMatrixProjection(projection);
+    float sx = (float)GetRenderWidth() / (float)GetScreenWidth();
+    float sy = (float)GetRenderHeight() / (float)GetScreenHeight();
+    rlViewport((int)(cam->vx * sx), (int)((GetScreenHeight() - cam->vy - cam->vh) * sy),
+               (int)(cam->vw * sx), (int)(cam->vh * sy));
+}
+
+static void gpu_scene_end(void) {
+    EndMode3D();
+    rlViewport(0, 0, GetRenderWidth(), GetRenderHeight());
+}
+
+static void gpu_ground_plane(Framebuffer *fb, const Camera *cam, float x0, float x1, float z0, float z1,
+                             uint32_t color) {
+    RVert a = {f3(x0, -1200, z0), color}, b = {f3(x1, -1200, z1), color};
+    RVert c = {f3(x1, 1200, z1), color}, d = {f3(x0, 1200, z0), color};
+    raster_triangle(fb, cam, &a, &b, &c, RF_DEPTH_TEST | RF_DEPTH_WRITE, 255, -1);
+    raster_triangle(fb, cam, &a, &c, &d, RF_DEPTH_TEST | RF_DEPTH_WRITE, 255, -1);
+}
+#endif
+
 void scene_opts_default(SceneOpts *o) {
     memset(o, 0, sizeof *o);
     o->ground = GROUND_FIELD;
@@ -119,6 +169,9 @@ static void draw_box_room(Framebuffer *fb, const Camera *cam) {
 static void draw_workbench(Framebuffer *fb, const Camera *cam, const SceneOpts *o) {
     /* studio background */
     draw_vgradient(fb, cam->vx, cam->vy, cam->vw, cam->vh, 0x3A4452, 0x1C222B);
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) gpu_scene_begin(cam);
+#endif
     float z = (float)o->bench_z;
     const float E = 1.2f;
     uint32_t mat = 0x2E6A50;
@@ -148,6 +201,9 @@ static void draw_workbench(Framebuffer *fb, const Camera *cam, const SceneOpts *
             raster_line3d(fb, cam, f3(s0, v, z + 0.0002f), f3(s1, v, z + 0.0002f), col, 1);
         }
     }
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) gpu_scene_end();
+#endif
 }
 
 static inline int ifloor(float x) {
@@ -364,6 +420,15 @@ void scene_draw_environment(Framebuffer *fb, const Camera *cam, const SceneOpts 
         draw_workbench(fb, cam, o);
         return;
     }
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        BeginScissorMode(cam->vx, cam->vy, cam->vw, cam->vh);
+        DrawRectangleGradientV(cam->vx, cam->vy, cam->vw, cam->vh,
+                               o->ground == GROUND_GYM ? (Color){216, 212, 204, 255} : (Color){60, 120, 196, 255},
+                               o->ground == GROUND_GYM ? (Color){216, 212, 204, 255} : (Color){220, 233, 244, 255});
+        EndScissorMode();
+    }
+#endif
     F3 r = f3(cam->view.m[0][0], cam->view.m[0][1], cam->view.m[0][2]);
     F3 f = f3(cam->view.m[2][0], cam->view.m[2][1], cam->view.m[2][2]);
     float sx = 1.0f / cam->proj.m[0][0];
@@ -392,6 +457,15 @@ void scene_draw_environment(Framebuffer *fb, const Camera *cam, const SceneOpts 
         else env_rows(&jobs[i]);
     }
     if (o->ground == GROUND_GYM) {
+#ifdef GLIDERLAB_RAYLIB
+        if (fb->accelerated) {
+            gpu_scene_begin(cam);
+            gpu_ground_plane(fb, cam, -1200, 1200, 0, 0, 0xC7A66A);
+            draw_box_room(fb, cam);
+            gpu_scene_end();
+            return;
+        }
+#endif
         draw_box_room(fb, cam);
         return;
     }
@@ -420,6 +494,49 @@ void scene_draw_environment(Framebuffer *fb, const Camera *cam, const SceneOpts 
             fb->id[k] = -3;
         }
     }
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        gpu_scene_begin(cam);
+        if (o->ground == GROUND_HILL) {
+            gpu_ground_plane(fb, cam, -1200, 2, 0, 0, 0x5C8E38);
+            gpu_ground_plane(fb, cam, 2, 1200, 0, 0.2493f * 1198, 0x5C8E38);
+        } else {
+            gpu_ground_plane(fb, cam, -1200, 1200, 0, 0, 0x5C8E38);
+        }
+        for (int i = -12; i <= 12; i++) {
+            float d = (float)i * 10.0f;
+            uint32_t line = i == 0 ? 0xDCE8D0 : 0x7EA35F;
+            raster_line3d(fb, cam, f3(d, -1200, 0.002f), f3(d, 1200, 0.002f), line, 0);
+            raster_line3d(fb, cam, f3(-1200, d, 0.002f), f3(1200, d, 0.002f), line, 0);
+        }
+        raster_line3d(fb, cam, f3(-1200, -1200, 0.001f), f3(1200, -1200, 0.001f), 0x7EA35F, 0);
+        for (int ring = 1; ring <= 3; ring++) {
+            float radius = (float)(o->show_target ? o->target_r * ring : ring);
+            float cx = (float)(o->show_target ? o->target_x : 0);
+            float cy = (float)(o->show_target ? o->target_y : 0);
+            F3 last = f3(cx + radius, cy, 0.003f);
+            for (int i = 1; i <= 96; i++) {
+                float a = (float)(2.0 * M_PI * i / 96.0);
+                F3 next = f3(cx + radius * cosf(a), cy + radius * sinf(a), 0.003f);
+                raster_line3d(fb, cam, last, next, o->show_target ? 0xF5F5F0 : 0xC4D8A7, 0);
+                last = next;
+            }
+        }
+        if (o->show_target) {
+            F3 center = f3((float)o->target_x, (float)o->target_y, 0.004f);
+            F3 previous = f3(center.x + (float)o->target_r * 0.33f, center.y, center.z);
+            for (int i = 1; i <= 64; i++) {
+                float angle = (float)(2.0 * M_PI * i / 64.0);
+                F3 next = f3(center.x + (float)o->target_r * 0.33f * cosf(angle),
+                             center.y + (float)o->target_r * 0.33f * sinf(angle), center.z);
+                RVert a = {center, 0xE03030}, b = {previous, 0xE03030}, c = {next, 0xE03030};
+                raster_triangle(fb, cam, &a, &b, &c, RF_DEPTH_TEST | RF_DEPTH_WRITE, 255, -1);
+                previous = next;
+            }
+        }
+        gpu_scene_end();
+    }
+#endif
 }
 
 static inline F3 rotm(const float R[3][3], F3 v) {
@@ -438,6 +555,15 @@ static void pose_mat(const BodyPose *p, float R[3][3], F3 *t) {
 
 void scene_draw_meshes(Framebuffer *fb, const Camera *cam, const Mesh *m, const Assembly *as, const BodyPose *poses,
                        const int *part_body, const SceneOpts *o) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        gpu_scene_begin(cam);
+        if (o->xray) {
+            BeginBlendMode(BLEND_ALPHA);
+            rlDisableDepthMask();
+        }
+    }
+#endif
     F3 L = o->sun;
     if (o->headlight) {
         /* studio key light: from behind the camera, above and to the left */
@@ -482,12 +608,28 @@ void scene_draw_meshes(Framebuffer *fb, const Camera *cam, const Mesh *m, const 
             raster_triangle(fb, cam, &v[0], &v[1], &v[2], flags, o->xray ? 120 : 255, k);
         }
     }
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        if (o->xray) {
+            rlEnableDepthMask();
+            EndBlendMode();
+        }
+        gpu_scene_end();
+    }
+#endif
 }
 
 void scene_draw_shadows(Framebuffer *fb, const Camera *cam, const Mesh *m, const Assembly *as, const BodyPose *poses,
                         const int *part_body, const SceneOpts *o, double (*ground)(double x, double y)) {
     F3 L = o->sun;
     if (L.z < 0.1f) return;
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        gpu_scene_begin(cam);
+        BeginBlendMode(BLEND_ALPHA);
+        rlDisableDepthMask();
+    }
+#endif
     for (int k = 0; k < as->nparts; k++) {
         const BodyPose *pp = &poses[part_body ? part_body[k] : 0];
         float R[3][3];
@@ -513,10 +655,23 @@ void scene_draw_shadows(Framebuffer *fb, const Camera *cam, const Mesh *m, const
             raster_triangle(fb, cam, &v[0], &v[1], &v[2], RF_DEPTH_TEST | RF_DEPTH_BIAS | RF_SHADOW, alpha, -2);
         }
     }
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        rlEnableDepthMask();
+        EndBlendMode();
+        gpu_scene_end();
+    }
+#endif
 }
 
 void scene_draw_polyline(Framebuffer *fb, const Camera *cam, const F3 *pts, int n, uint32_t col) {
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) gpu_scene_begin(cam);
+#endif
     for (int i = 0; i + 1 < n; i++) raster_line3d(fb, cam, pts[i], pts[i + 1], col, 1);
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) gpu_scene_end();
+#endif
 }
 
 /* ------------------------------------------------------------ preview */

@@ -203,7 +203,7 @@ static int edit_update(UI *ui, Rect box) {
     for (int k = 0; k < in->nkeys; k++) {
         int key = in->keys[k];
         int len = (int)strlen(ui->edit);
-        if (key == KEY_BACKSPACE) {
+        if (key == PLAT_KEY_BACKSPACE) {
             if (ui->edit_select_all) {
                 ui->edit[0] = 0;
                 ui->edit_cur = 0;
@@ -212,21 +212,21 @@ static int edit_update(UI *ui, Rect box) {
                 memmove(ui->edit + ui->edit_cur - 1, ui->edit + ui->edit_cur, (size_t)(len - ui->edit_cur + 1));
                 ui->edit_cur--;
             }
-        } else if (key == KEY_DELETE) {
+        } else if (key == PLAT_KEY_DELETE) {
             if (ui->edit_cur < len) memmove(ui->edit + ui->edit_cur, ui->edit + ui->edit_cur + 1, (size_t)(len - ui->edit_cur));
-        } else if (key == KEY_LEFT) {
+        } else if (key == PLAT_KEY_LEFT) {
             ui->edit_select_all = 0;
             if (ui->edit_cur > 0) ui->edit_cur--;
-        } else if (key == KEY_RIGHT) {
+        } else if (key == PLAT_KEY_RIGHT) {
             ui->edit_select_all = 0;
             if (ui->edit_cur < len) ui->edit_cur++;
-        } else if (key == KEY_HOME) {
+        } else if (key == PLAT_KEY_HOME) {
             ui->edit_cur = 0;
-        } else if (key == KEY_END) {
+        } else if (key == PLAT_KEY_END) {
             ui->edit_cur = len;
-        } else if (key == KEY_ENTER || key == KEY_TAB) {
+        } else if (key == PLAT_KEY_ENTER || key == PLAT_KEY_TAB) {
             return 1;
-        } else if (key == KEY_ESC) {
+        } else if (key == PLAT_KEY_ESC) {
             return -1;
         }
     }
@@ -523,7 +523,7 @@ void ui_end(UI *ui) {
             }
         }
         if (ui->open_id && (in->mpressed[0] || in->mpressed[1]) && !rect_in(L, ui->mx, ui->my)) ui->open_id = 0;
-        if (ui->open_id && input_key(in, KEY_ESC)) ui->open_id = 0;
+        if (ui->open_id && input_key(in, PLAT_KEY_ESC)) ui->open_id = 0;
     }
     /* tooltip */
     if (ui->tip_cand && ui->tip_cand == ui->tip_id && ui->t - ui->tip_t0 > 0.6 && !ui->active && !ui->open_id &&

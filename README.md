@@ -6,16 +6,22 @@ GlideLab brings a balsa Space Shuttle orbiter and a 747 carrier glider together 
 
 ![Workshop](docs/img/workshop.png)
 
-The engine and the software renderer are plain C11 with no dependencies beyond libm and pthreads. The desktop front end needs Xlib.
+The simulation engine and command-line tools are C11. The desktop application uses raylib for GPU-rendered graphics, windowing and input; the headless and CLI tools retain the software renderer.
 
 ---
 
 ## Requirements and quick start
 
-The project uses a C11 compiler, `make`, `libm` and pthreads. Building the desktop application also requires X11 development headers and libraries. On Debian or Ubuntu, install them with:
+The project uses a C11 compiler, `make`, `libm` and pthreads. Building the desktop application also requires raylib 6.x and `pkg-config`. On macOS with Homebrew:
 
 ```sh
-sudo apt install build-essential libx11-dev
+brew install raylib pkgconf
+```
+
+On Debian or Ubuntu, install the development packages with:
+
+```sh
+sudo apt install build-essential pkg-config libraylib-dev
 ```
 
 Build the desktop application and CLI, then launch the default 747 + orbiter design:
@@ -35,7 +41,7 @@ Press **F1** in the app for help.
 |---|---|---|
 | 1. Design | **Workshop** (F2) | Add wings, stabilisers, fins, fuselages, ballast and triggers. Choose a material, stock thickness, airfoil, edge finish, glue, joint style, paint and magnets for every part. |
 | 2. Check | Analysis panel | See mass, balance point, neutral point, trim speed, glide ratio, speed polar, stability modes, the strength of every joint, wing flex and the magnet release speed. **Balance & trim** sets ballast and stab incidence for you. |
-| 3. Fly | **Flight test** (F3) | Launch by hand, catapult, high-start or drop, in a field, a school gym or on a hill, with wind, gusts and thermals. Joints can break, magnets release, pieces tumble and gliders can collide. |
+| 3. Fly | **Flight test** (F3) | Launch by hand, catapult, high-start or drop, in a field, a school gym or on a hill, with wind, gusts and thermals. Follow either glider or automatically frame both after separation; chase, observer, orbit and map views are available. Joints can break, magnets release, pieces tumble and gliders can collide. |
 | 4. Score | Flight test / **Flight log** (F4) | Challenges from the conversation: longest distance, longest airtime, precision landing and carrier release. Every flight can be logged and exported as CSV. |
 | 5. Build | **Build plans** (F5) | Export 1:1 SVG templates, a Markdown build sheet and STL files for printed parts. |
 | 6. Calibrate | Workshop | Weigh each finished part and enter *Measured mass*. Measure the magnet pull with a kitchen scale and enter *Measured pull*. The simulation now uses your real model. |
@@ -108,11 +114,11 @@ src/engine    materials   real material, adhesive, magnet, ballast and rubber da
                           balance & trim assistant
               export      SVG templates, build sheet, STL
               flightlog   challenges, log, CSV
-src/render    raster      clipped perspective rasteriser (depth + pick-ID buffers), 2D primitives
-              font        anti-aliased DejaVu Sans bitmap text
+src/render    raster      drawing primitives and CPU depth/pick-ID buffers; raylib GPU path on desktop
+              font        DejaVu Sans bitmap atlas (GPU-textured on desktop)
               mesh/scene  meshes from geometry, sky/ground/gym, shadows, trails
               ui          immediate-mode widgets
-src/platform  platform.h with platform_x11.c (desktop) and platform_headless.c (scripted, for tests)
+src/platform  platform_raylib.c (desktop) and platform_headless.c (scripted, for tests)
 src/app       workshop, flight test, panels, application shell, CLI
 ```
 
@@ -127,12 +133,20 @@ Physics runs at a fixed **2 kHz** step with semi-implicit integration. It is det
 
 ### Porting
 
-Everything above `src/platform` is portable C11. A new platform needs the eight functions in `platform.h`: window, input, present, time, sleep and title. The headless backend is a 250-line example. Screenshots for the docs are produced with:
+The engine and CLI can be built without raylib; the interactive desktop target uses the raylib GPU backend. To capture a desktop-rendered image after startup:
+
+```sh
+GLIDERLAB_SCREENSHOT=docs/img/workshop.png ./gliderlab
+```
+
+The headless backend remains available for scripted UI checks and software-rendered captures:
 
 ```sh
 make gliderlab-headless
 GLIDERLAB_SCRIPT="wait 30; shot workshop.ppm; key f3; key space; wait 240; shot flight.ppm; quit" ./gliderlab-headless
 ```
+
+A new platform backend can implement the small interface in `src/platform/platform.h`.
 
 ## Accuracy and limits
 

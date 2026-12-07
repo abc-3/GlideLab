@@ -455,7 +455,7 @@ static void modal_frame(App *a) {
     const char *titles[] = {"", "New design - start from a preset", "Open design", "Save design as", "GlideLab help",
                             "Import a glider into this design", "Scale a glider (sizes)"};
     ui_panel(ui, r, titles[a->modal]);
-    if (ui_button(ui, rect(r.x + r.w - 30, r.y + 3, 24, 20), "x", BTN_FLAT) || input_key(&a->in, KEY_ESC)) {
+    if (ui_button(ui, rect(r.x + r.w - 30, r.y + 3, 24, 20), "x", BTN_FLAT) || input_key(&a->in, PLAT_KEY_ESC)) {
         a->modal = MODAL_NONE;
         ui->modal.w = 0;
         return;
@@ -529,7 +529,7 @@ static void modal_frame(App *a) {
             y += 32;
         }
         if (ui_button(ui, rect(r.x + r.w - 130, y, 120, 28), a->modal == MODAL_OPEN ? "Open" : "Import", BTN_PRIMARY) ||
-            (input_key(&a->in, KEY_ENTER) && !ui->edit_id)) {
+            (input_key(&a->in, PLAT_KEY_ENTER) && !ui->edit_id)) {
             if (a->modal == MODAL_OPEN) {
                 if (load_path(a, a->modal_path)) a->modal = MODAL_NONE;
             } else {
@@ -594,7 +594,8 @@ static void modal_frame(App *a) {
             "NUMBERS  Drag a value left/right to change it (Shift = fine), click to type, or use - / +.  "
             "Ctrl+wheel also adjusts.\n\n"
             "FLIGHT  Space: launch / pause.  Backspace: reset.  R: radio release (manual release mechanism).  "
-            "C: camera (chase, observer, orbit, top).  Tab: follow next glider.  [ and ]: slow motion / fast forward.  "
+            "C: cycle camera views (chase, observer, orbit, map).  Flight test > View lets you follow either main "
+            "glider or frame both together.  Tab cycles the telemetry glider.  [ and ]: slow motion / fast forward.  "
             "Drag in the view to look around.\n\n"
             "F1 help,  F2 workshop,  F3 flight,  F4 log,  F5 plans.";
         text_draw_wrapped(fb, r.x + 16, r.y + 38, r.w - 32, help, COL_TEXT, FONT_NORMAL, 0);
@@ -618,15 +619,15 @@ static void global_keys(App *a) {
         }
         if (input_key(in, 'n')) a->modal = MODAL_NEW;
     }
-    if (input_key(in, KEY_F1)) a->modal = a->modal == MODAL_HELP ? MODAL_NONE : MODAL_HELP;
+    if (input_key(in, PLAT_KEY_F1)) a->modal = a->modal == MODAL_HELP ? MODAL_NONE : MODAL_HELP;
     if (a->modal) return;
-    if (input_key(in, KEY_F2)) a->mode = MODE_WORKSHOP;
-    if (input_key(in, KEY_F3)) a->mode = MODE_FLIGHT;
-    if (input_key(in, KEY_F4)) {
+    if (input_key(in, PLAT_KEY_F2)) a->mode = MODE_WORKSHOP;
+    if (input_key(in, PLAT_KEY_F3)) a->mode = MODE_FLIGHT;
+    if (input_key(in, PLAT_KEY_F4)) {
         a->mode = MODE_LOG;
         a->nlog = flightlog_load(a->log_path, a->log, LOG_MAX);
     }
-    if (input_key(in, KEY_F5)) a->mode = MODE_PLANS;
+    if (input_key(in, PLAT_KEY_F5)) a->mode = MODE_PLANS;
 }
 
 /* ------------------------------------------------------------ public */
@@ -661,6 +662,9 @@ int app_init(App *a, int argc, char **argv) {
     }
     if (!plat_init("GlideLab", W, H)) return 0;
     if (!fb_init(&a->fb, W, H)) return 0;
+#ifdef GLIDERLAB_RAYLIB
+    a->fb.accelerated = 1;
+#endif
     a->undo = calloc(UNDO_MAX, sizeof(Design));
     a->as = calloc(1, sizeof(Assembly));
     mesh_init(&a->mesh);
@@ -729,6 +733,9 @@ void app_frame(App *a) {
     if (a->in.resized && a->in.w > 0 && a->in.h > 0 && (a->in.w != a->fb.w || a->in.h != a->fb.h)) {
         fb_free(&a->fb);
         fb_init(&a->fb, a->in.w, a->in.h);
+#ifdef GLIDERLAB_RAYLIB
+        a->fb.accelerated = 1;
+#endif
     }
     poll_analysis(a);
     if (a->geom_dirty) {
@@ -736,6 +743,7 @@ void app_frame(App *a) {
         mesh_build(&a->mesh, &a->design, a->as);
         a->geom_dirty = 0;
     }
+    plat_begin_frame();
     ui_begin(&a->ui, &a->fb, &a->in, a->now);
     a->ui.modal = rect(0, 0, 0, 0);
     fb_clear(&a->fb, COL_BG);

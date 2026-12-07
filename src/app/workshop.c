@@ -837,7 +837,7 @@ static void view3d(App *a, Rect v) {
     setup_camera(a, v);
     fb_set_clip(fb, v.x, v.y, v.x + v.w, v.y + v.h);
     unsigned key = view_key(a, v);
-    int cached = g_vc.valid && g_vc.key == key && g_vc.w == v.w && g_vc.h == v.h && !a->geom_dirty;
+    int cached = !fb->accelerated && g_vc.valid && g_vc.key == key && g_vc.w == v.w && g_vc.h == v.h && !a->geom_dirty;
     if (cached) {
         for (int y = 0; y < v.h; y++) {
             memcpy(&fb->px[(v.y + y) * fb->w + v.x], &g_vc.px[y * v.w], sizeof(uint32_t) * (size_t)v.w);
@@ -1021,18 +1021,18 @@ static void workshop_keys(App *a) {
     if (a->sel_part >= 0 && a->sel_part < d->nparts) {
         Part *p = &d->parts[a->sel_part];
         double s = in->shift ? 10 : 1;
-        if (input_key(in, KEY_LEFT)) p->pos[0] -= s;
-        if (input_key(in, KEY_RIGHT)) p->pos[0] += s;
-        if (input_key(in, KEY_UP)) p->pos[2] += s;
-        if (input_key(in, KEY_DOWN)) p->pos[2] -= s;
-        if (input_key(in, KEY_PGUP)) p->pos[1] += s;
-        if (input_key(in, KEY_PGDN)) p->pos[1] -= s;
-        if (input_key(in, KEY_DELETE)) {
+        if (input_key(in, PLAT_KEY_LEFT)) p->pos[0] -= s;
+        if (input_key(in, PLAT_KEY_RIGHT)) p->pos[0] += s;
+        if (input_key(in, PLAT_KEY_UP)) p->pos[2] += s;
+        if (input_key(in, PLAT_KEY_DOWN)) p->pos[2] -= s;
+        if (input_key(in, PLAT_KEY_PGUP)) p->pos[1] += s;
+        if (input_key(in, PLAT_KEY_PGDN)) p->pos[1] -= s;
+        if (input_key(in, PLAT_KEY_DELETE)) {
             design_remove_part(d, a->sel_part);
             a->sel_part = -1;
         }
     }
-    if (input_key(in, KEY_ESC)) {
+    if (input_key(in, PLAT_KEY_ESC)) {
         a->sel_part = -1;
         a->sel_joint = -1;
     }

@@ -1,5 +1,5 @@
 /*
- * ui.h - immediate-mode UI toolkit drawn by the software renderer.
+ * ui.h - immediate-mode UI toolkit using the shared drawing primitives.
  */
 #ifndef UI_H
 #define UI_H

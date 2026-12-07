@@ -101,7 +101,7 @@ typedef struct {
     double sim_accum;
     double sim_cpu_ms;
     FlightCam fcam;
-    int follow;
+    int follow, follow_all;
     float fcam_yaw, fcam_pitch, fcam_dist;
     V3 observer_pos;
     EnvSpec env;

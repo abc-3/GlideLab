@@ -1,6 +1,7 @@
 /*
- * raster.h - software rasteriser: framebuffer, depth buffer, pick-ID buffer,
- * clipped perspective triangles, lines and 2D primitives.
+ * raster.h - framebuffer, depth and pick-ID buffers, projection math, and
+ * shared drawing primitives. Desktop drawing uses raylib; headless and CLI
+ * builds retain the software rasterizer.
  *
  * Pixels are 0x00RRGGBB.  Depth is stored as 1/w (larger = nearer) so the
  * buffer clears to 0 and depth interpolates linearly in screen space.
@@ -21,6 +22,7 @@ typedef struct {
     float *z;
     int16_t *id;   /* pick id per pixel (-1 = none) */
     int cx0, cy0, cx1, cy1; /* 2D clip rectangle (inclusive-exclusive) */
+    int accelerated; /* route interactive drawing through raylib when enabled */
 } Framebuffer;
 
 int fb_init(Framebuffer *fb, int w, int h);

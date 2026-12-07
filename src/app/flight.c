@@ -22,14 +22,14 @@ static uint32_t group_color(int g) {
 /* ------------------------------------------------------------ settings panel */
 static void settings_panel(App *a, Rect r) {
     UI *ui = &a->ui;
-    static const char *tabs[] = {"Launch", "Weather", "Challenge"};
+    static const char *tabs[] = {"Launch", "Weather", "Challenge", "View"};
     static const char *kinds[] = {"Hand launch", "Rubber-band catapult", "High-start (bungee tow)", "Drop from height"};
     static const char *venues[] = {"Open field", "School gym", "Hill slope"};
     static const char *chs[CH_COUNT];
     for (int i = 0; i < CH_COUNT; i++) chs[i] = challenge_name((Challenge)i);
     ui_panel(ui, r, NULL);
     int tab = a->flight_tab;
-    ui_tabs(ui, rect(r.x + 4, r.y + 2, r.w - 8, 26), tabs, 3, &tab);
+    ui_tabs(ui, rect(r.x + 4, r.y + 2, r.w - 8, 26), tabs, 4, &tab);
     a->flight_tab = tab;
     Form f;
     form_begin(&f, ui, rect(r.x, r.y + 30, r.w, r.h - 30 - 150), &a->scroll_flight, 112);
@@ -139,7 +139,7 @@ static void settings_panel(App *a, Rect r) {
         char t[120];
         snprintf(t, sizeof t, "Air density %.3f kg/m³", air_density(a->env.elevation, a->env.temp_c));
         form_text(&f, t, COL_DIM);
-    } else {
+    } else if (a->flight_tab == 2) {
         int ch = a->challenge;
         if (ui_choice(ui, form_row(&f, 0), f.label_w, "Challenge", &ch, chs, CH_COUNT)) a->challenge = (Challenge)ch;
         form_text(&f, challenge_help(a->challenge), COL_DIM);
@@ -147,6 +147,38 @@ static void settings_panel(App *a, Rect r) {
             ui_number(ui, form_row(&f, 0), f.label_w, "Target at", &a->target_x, 1, 2, 300, "%.0f", "m");
             ui_number(ui, form_row(&f, 0), f.label_w, "Target side", &a->target_y, 1, -100, 100, "%.0f", "m");
         }
+    } else {
+        static const char *camera_modes[] = {"Chase", "Observer", "Orbit", "Map"};
+        int cm = a->fcam;
+        if (ui_choice(ui, form_row(&f, 0), f.label_w, "Camera", &cm, camera_modes, FCAM_COUNT))
+            a->fcam = (FlightCam)cm;
+        form_heading(&f, "Follow target");
+        if (!a->world) {
+            form_text(&f, "Start a flight to choose a glider or frame both main gliders.", COL_DIM);
+        } else {
+            static char labels[MAX_BODIES + 1][NAME_LEN + 24];
+            static const char *options[MAX_BODIES + 1];
+            int bodies[MAX_BODIES];
+            int n = 1;
+            options[0] = "Both main gliders";
+            snprintf(labels[0], sizeof labels[0], "%s", options[0]);
+            for (int i = 0; i < a->world->nbodies && n <= MAX_BODIES; i++) {
+                if (!a->world->bodies[i].is_main) continue;
+                bodies[n - 1] = i;
+                snprintf(labels[n], sizeof labels[n], "%s", a->world->bodies[i].name);
+                options[n] = labels[n];
+                n++;
+            }
+            int target = 0;
+            if (!a->follow_all)
+                for (int i = 1; i < n; i++)
+                    if (bodies[i - 1] == a->follow) target = i;
+            if (ui_choice(ui, form_row(&f, 0), f.label_w, "Track", &target, options, n)) {
+                a->follow_all = target == 0;
+                if (target > 0) a->follow = bodies[target - 1];
+            }
+        }
+        form_text(&f, "Mouse-drag to rotate; scroll to zoom. Tab changes the telemetry glider.", COL_DIM);
     }
     form_end(&f);
     /* action buttons */
@@ -196,19 +228,79 @@ static void body_pose(App *a, int bi, BodyPose *p, int *ok) {
     *ok = 1;
 }
 
+static double body_radius(const World *w, int bi, V3 cg) {
+    const SimBody *b = &w->bodies[bi];
+    double r = 0.05;
+    for (int i = 0; i < b->np; i++) {
+        const SimPart *p = &w->as->parts[b->parts[i]];
+        r = fmax(r, v3_len(v3_sub(p->bcenter, cg)) + p->bradius);
+    }
+    return r;
+}
+
+static void camera_target(App *a, V3 *target, V3 *velocity, double *radius) {
+    World *w = a->world;
+    *target = v3(0, 0, a->launch.kind == LAUNCH_DROP ? a->launch.height : 1.5);
+    *velocity = v3(1, 0, 0);
+    *radius = 0.3;
+    if (!w) return;
+
+    if (a->follow_all) {
+        V3 lo = v3(1e30, 1e30, 1e30), hi = v3(-1e30, -1e30, -1e30);
+        V3 velocity_sum = v3(0, 0, 0);
+        int count = 0;
+        for (int i = 0; i < w->nbodies; i++) {
+            if (!w->bodies[i].is_main) continue;
+            BodyPose pose;
+            int ok;
+            body_pose(a, i, &pose, &ok);
+            if (!ok) continue;
+            lo.x = fmin(lo.x, pose.pos.x); lo.y = fmin(lo.y, pose.pos.y); lo.z = fmin(lo.z, pose.pos.z);
+            hi.x = fmax(hi.x, pose.pos.x); hi.y = fmax(hi.y, pose.pos.y); hi.z = fmax(hi.z, pose.pos.z);
+            velocity_sum = v3_add(velocity_sum, w->bodies[i].vel);
+            count++;
+        }
+        if (count > 0) {
+            *target = v3_scale(v3_add(lo, hi), 0.5);
+            *velocity = v3_scale(velocity_sum, 1.0 / count);
+            for (int i = 0; i < w->nbodies; i++) {
+                if (!w->bodies[i].is_main) continue;
+                BodyPose pose;
+                int ok;
+                body_pose(a, i, &pose, &ok);
+                if (ok)
+                    *radius = fmax(*radius, v3_len(v3_sub(pose.pos, *target)) +
+                                                   body_radius(w, i, pose.cg_asm));
+            }
+            return;
+        }
+    }
+
+    if (follow_valid(a)) {
+        BodyPose pose;
+        int ok;
+        body_pose(a, a->follow, &pose, &ok);
+        if (ok) {
+            *target = pose.pos;
+            *velocity = w->bodies[a->follow].vel;
+            *radius = body_radius(w, a->follow, pose.cg_asm);
+        }
+    }
+}
+
 static void setup_flight_camera(App *a, Camera *cam, Rect v) {
     memset(cam, 0, sizeof *cam);
     cam->fov_y = 0.85f;
     cam->znear = 0.05f;
-    V3 tgt = v3(0, 0, a->launch.height), vel = v3(1, 0, 0);
-    if (follow_valid(a)) {
-        BodyPose p;
-        int ok;
-        body_pose(a, a->follow, &p, &ok);
-        if (ok) tgt = p.pos;
-        vel = a->world->bodies[a->follow].vel;
-    } else {
-        tgt = v3(0, 0, a->launch.kind == LAUNCH_DROP ? a->launch.height : 1.5);
+    V3 tgt, vel;
+    double track_radius;
+    camera_target(a, &tgt, &vel, &track_radius);
+    double camera_dist = a->fcam_dist;
+    if (a->follow_all) {
+        double half_fov = cam->fov_y * 0.5;
+        double aspect = (double)v.w / (double)(v.h > 0 ? v.h : 1);
+        double half_view = fmin(half_fov, atan(tan(half_fov) * aspect));
+        camera_dist = fmax(camera_dist, track_radius / fmax(tan(half_view), 1e-3) * 1.12);
     }
     F3 T = f3((float)tgt.x, (float)tgt.y, (float)tgt.z);
     F3 eye;
@@ -218,36 +310,30 @@ static void setup_flight_camera(App *a, Camera *cam, Rect v) {
         eye = f3((float)o.x, (float)o.y, (float)o.z);
         double d = v3_len(v3_sub(tgt, o));
         /* zoom so the glider fills a good part of the view (wheel changes the framing) */
-        double R = 0.3;
-        if (a->world && follow_valid(a)) {
-            const SimBody *fb_ = &a->world->bodies[a->follow];
-            R = 0.05;
-            for (int k = 0; k < fb_->np; k++) {
-                const SimPart *sp = &a->world->as->parts[fb_->parts[k]];
-                R = fmax(R, v3_len(v3_sub(sp->bcenter, fb_->cg_asm)) + sp->bradius);
-            }
-        }
-        cam->fov_y = (float)clampd(2 * atan(3.0 * R * a->fcam_dist / 2.5 / fmax(d, 0.1)), 0.03, 1.2);
+        cam->fov_y =
+            (float)clampd(2 * atan(3.0 * track_radius * a->fcam_dist / 2.5 / fmax(d, 0.1)), 0.03, 1.2);
         break;
     }
     case FCAM_TOP: {
         cam->ortho = 1;
-        cam->ortho_scale = a->fcam_dist * 4;
+        cam->ortho_scale = (float)fmax(a->fcam_dist * 4, a->follow_all ? track_radius * 1.12 : 0);
         eye = f3(T.x, T.y, T.z + 200);
         camera_setup(cam, eye, T, f3(1, 0, 0), v.x, v.y, v.w, v.h);
         return;
     }
     case FCAM_ORBIT:
-        eye = f3(T.x + a->fcam_dist * cosf(a->fcam_pitch) * cosf(a->fcam_yaw), T.y + a->fcam_dist * cosf(a->fcam_pitch) * sinf(a->fcam_yaw),
-                 T.z + a->fcam_dist * sinf(a->fcam_pitch));
+        eye = f3(T.x + (float)camera_dist * cosf(a->fcam_pitch) * cosf(a->fcam_yaw),
+                 T.y + (float)camera_dist * cosf(a->fcam_pitch) * sinf(a->fcam_yaw),
+                 T.z + (float)camera_dist * sinf(a->fcam_pitch));
         break;
     default: {
         /* chase: behind the direction of travel */
         double hd = atan2(vel.y, vel.x);
         if (v3_len(v3(vel.x, vel.y, 0)) < 0.3) hd = a->launch.heading * DEG2RAD;
         float yaw = (float)hd + (float)M_PI + a->fcam_yaw;
-        eye = f3(T.x + a->fcam_dist * cosf(a->fcam_pitch) * cosf(yaw), T.y + a->fcam_dist * cosf(a->fcam_pitch) * sinf(yaw),
-                 T.z + a->fcam_dist * sinf(a->fcam_pitch));
+        eye = f3(T.x + (float)camera_dist * cosf(a->fcam_pitch) * cosf(yaw),
+                 T.y + (float)camera_dist * cosf(a->fcam_pitch) * sinf(yaw),
+                 T.z + (float)camera_dist * sinf(a->fcam_pitch));
         break;
     }
     }
@@ -324,7 +410,9 @@ static void hud(App *a, Rect v, const Camera *cam) {
         int x = v.x + 12, y = v.y + 48;
         draw_round_rect(fb, x - 6, y - 6, 248, 206, 6, 0x0C1116, 190);
         text_draw(fb, x, y, b->name, group_color(b->group), FONT_LARGE);
-        y += 26;
+        text_draw(fb, x, y + 20, a->follow_all ? "Camera frames both gliders" : "Camera follows this glider", COL_DIM,
+                  FONT_SMALL);
+        y += 38;
         double agl = b->pos.z - world_ground(w, b->pos.x, b->pos.y);
         double dist = hypot(b->pos.x, b->pos.y);
         text_drawf(fb, x, y, COL_TEXT, FONT_NORMAL, "Height   %6.1f m", agl);
@@ -339,7 +427,7 @@ static void hud(App *a, Rect v, const Camera *cam) {
         text_drawf(fb, x, y + 90, COL_TEXT, FONT_NORMAL, "Load     %6.1f g", b->load_n);
         double tt = b->landed ? b->land_t - fmax(b->t_start, 0) : w->t - fmax(w->t_launch, 0);
         text_drawf(fb, x, y + 108, COL_TEXT, FONT_NORMAL, "Time     %6.1f s%s", fmax(tt, 0), b->landed ? "  (landed)" : "");
-        text_drawf(fb, x, y + 126, COL_DIM, FONT_SMALL, "%.1f g   Tab: next glider", b->mass * 1e3);
+        text_drawf(fb, x, y + 126, COL_DIM, FONT_SMALL, "%.1f g  |  Tab: telemetry glider", b->mass * 1e3);
         /* live joint loads */
         int jy = v.y + 262;
         int shown = 0;
@@ -485,10 +573,14 @@ void flight_frame(App *a, Rect area) {
             V3 hook = as->hook_part >= 0 ? as->hook : as->parts[hp].cg;
             V3 H = world_part_point(w, hp, hook);
             F3 A = f3((float)w->anchor.x, (float)w->anchor.y, (float)w->anchor.z);
-            raster_line3d(fb, &cam, A, f3((float)H.x, (float)H.y, (float)H.z), w->launch.kind == LAUNCH_CATAPULT ? 0xD0A060 : 0xF0F0F0, 1);
+            F3 launcher_line[] = {A, f3((float)H.x, (float)H.y, (float)H.z)};
+            scene_draw_polyline(fb, &cam, launcher_line, 2,
+                                w->launch.kind == LAUNCH_CATAPULT ? 0xD0A060 : 0xF0F0F0);
             if (w->launch.kind == LAUNCH_CATAPULT) {
-                raster_line3d(fb, &cam, f3(A.x, A.y - 0.04f, A.z), f3(A.x, A.y - 0.04f, A.z - 0.35f), 0x6A4A2A, 1);
-                raster_line3d(fb, &cam, f3(A.x, A.y + 0.04f, A.z), f3(A.x, A.y + 0.04f, A.z - 0.35f), 0x6A4A2A, 1);
+                F3 post1[] = {f3(A.x, A.y - 0.04f, A.z), f3(A.x, A.y - 0.04f, A.z - 0.35f)};
+                F3 post2[] = {f3(A.x, A.y + 0.04f, A.z), f3(A.x, A.y + 0.04f, A.z - 0.35f)};
+                scene_draw_polyline(fb, &cam, post1, 2, 0x6A4A2A);
+                scene_draw_polyline(fb, &cam, post2, 2, 0x6A4A2A);
             }
         }
         /* distance markers along the launch line (skip ones that would overlap) */
@@ -552,18 +644,18 @@ void flight_frame(App *a, Rect area) {
     }
     /* keys */
     if (!ui->keys_captured && !a->modal) {
-        if (input_key(in, KEY_SPACE)) {
+        if (input_key(in, PLAT_KEY_SPACE)) {
             if (!a->flight_active || (a->world && a->world->finished)) app_start_flight(a);
             else a->flight_paused = !a->flight_paused;
         }
         if (input_key(in, 'p') && a->flight_active) a->flight_paused = !a->flight_paused;
-        if (input_key(in, KEY_BACKSPACE)) app_stop_flight(a);
+        if (input_key(in, PLAT_KEY_BACKSPACE)) app_stop_flight(a);
         if (input_key(in, 'c')) a->fcam = (FlightCam)((a->fcam + 1) % FCAM_COUNT);
         if (input_key(in, 'r') && a->world) a->world->manual_release = 1;
-        if (input_key(in, KEY_ESC)) a->mode = MODE_WORKSHOP;
+        if (input_key(in, PLAT_KEY_ESC)) a->mode = MODE_WORKSHOP;
         if (input_key(in, '[')) a->time_scale = fmax(0.1, a->time_scale * 0.5);
         if (input_key(in, ']')) a->time_scale = fmin(4, a->time_scale * 2);
-        if (input_key(in, KEY_TAB) && a->world) {
+        if (input_key(in, PLAT_KEY_TAB) && a->world) {
             World *w = a->world;
             for (int k = 1; k <= w->nbodies; k++) {
                 int c = (a->follow + k) % w->nbodies;

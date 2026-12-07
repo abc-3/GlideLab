@@ -65,19 +65,19 @@ void plat_shutdown(void) {
 void plat_set_title(const char *t) { (void)t; }
 
 static int parse_key(const char *n) {
-    if (!strcmp(n, "esc")) return KEY_ESC;
-    if (!strcmp(n, "enter")) return KEY_ENTER;
-    if (!strcmp(n, "tab")) return KEY_TAB;
-    if (!strcmp(n, "space")) return KEY_SPACE;
-    if (!strcmp(n, "left")) return KEY_LEFT;
-    if (!strcmp(n, "right")) return KEY_RIGHT;
-    if (!strcmp(n, "up")) return KEY_UP;
-    if (!strcmp(n, "down")) return KEY_DOWN;
-    if (!strcmp(n, "backspace")) return KEY_BACKSPACE;
-    if (!strcmp(n, "delete")) return KEY_DELETE;
-    if (n[0] == 'f' && isdigit((unsigned char)n[1])) return KEY_F1 + atoi(n + 1) - 1;
+    if (!strcmp(n, "esc")) return PLAT_KEY_ESC;
+    if (!strcmp(n, "enter")) return PLAT_KEY_ENTER;
+    if (!strcmp(n, "tab")) return PLAT_KEY_TAB;
+    if (!strcmp(n, "space")) return PLAT_KEY_SPACE;
+    if (!strcmp(n, "left")) return PLAT_KEY_LEFT;
+    if (!strcmp(n, "right")) return PLAT_KEY_RIGHT;
+    if (!strcmp(n, "up")) return PLAT_KEY_UP;
+    if (!strcmp(n, "down")) return PLAT_KEY_DOWN;
+    if (!strcmp(n, "backspace")) return PLAT_KEY_BACKSPACE;
+    if (!strcmp(n, "delete")) return PLAT_KEY_DELETE;
+    if (n[0] == 'f' && isdigit((unsigned char)n[1])) return PLAT_KEY_F1 + atoi(n + 1) - 1;
     if (strlen(n) == 1) return (unsigned char)tolower((unsigned char)n[0]);
-    return KEY_NONE;
+    return PLAT_KEY_NONE;
 }
 
 void plat_poll(Input *in) {
@@ -179,6 +179,8 @@ void plat_poll(Input *in) {
     }
     if (!g_pos || !*g_pos) in->quit = 1;
 }
+
+void plat_begin_frame(void) {}
 
 void plat_present(const Framebuffer *fb) {
     if (g_shot[0]) {

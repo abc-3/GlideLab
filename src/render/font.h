@@ -22,4 +22,9 @@ void text_draw_center(Framebuffer *fb, int xc, int y, const char *s, uint32_t co
 int text_draw_wrapped(Framebuffer *fb, int x, int y, int w, const char *s, uint32_t color, FontSize fs, int max_lines);
 int text_wrapped_lines(int w, const char *s, FontSize fs);
 
+#ifdef GLIDERLAB_RAYLIB
+int text_backend_init(void);
+void text_backend_shutdown(void);
+#endif
+
 #endif

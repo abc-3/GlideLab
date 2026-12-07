@@ -1,8 +1,8 @@
 /*
  * platform.h - minimal windowing / input / timing interface.
  *
- * Backends: platform_x11.c (desktop, Xlib + optional MIT-SHM) and
- * platform_headless.c (scripted input, frames written to image files - used
+ * Backends: platform_raylib.c (desktop) and platform_headless.c
+ * (scripted input, frames written to image files - used
  * for automated UI tests and documentation screenshots).  Porting GlideLab
  * to another OS means implementing these few functions.
  */
@@ -12,10 +12,11 @@
 #include "../render/raster.h"
 
 enum {
-    KEY_NONE = 0,
-    KEY_ESC = 256, KEY_ENTER, KEY_TAB, KEY_BACKSPACE, KEY_DELETE, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN,
-    KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN, KEY_SPACE,
-    KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12
+    PLAT_KEY_NONE = 0,
+    PLAT_KEY_ESC = 256, PLAT_KEY_ENTER, PLAT_KEY_TAB, PLAT_KEY_BACKSPACE, PLAT_KEY_DELETE, PLAT_KEY_LEFT,
+    PLAT_KEY_RIGHT, PLAT_KEY_UP, PLAT_KEY_DOWN, PLAT_KEY_HOME, PLAT_KEY_END, PLAT_KEY_PGUP, PLAT_KEY_PGDN,
+    PLAT_KEY_SPACE, PLAT_KEY_F1, PLAT_KEY_F2, PLAT_KEY_F3, PLAT_KEY_F4, PLAT_KEY_F5, PLAT_KEY_F6, PLAT_KEY_F7,
+    PLAT_KEY_F8, PLAT_KEY_F9, PLAT_KEY_F10, PLAT_KEY_F11, PLAT_KEY_F12
     /* printable keys use their lower-case ASCII code */
 };
 
@@ -40,6 +41,7 @@ int plat_init(const char *title, int w, int h);
 void plat_shutdown(void);
 /* Process pending events into *in (per-frame fields are reset first). */
 void plat_poll(Input *in);
+void plat_begin_frame(void);
 void plat_present(const Framebuffer *fb);
 double plat_time(void);
 void plat_sleep(double seconds);

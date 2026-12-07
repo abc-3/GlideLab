@@ -5,6 +5,7 @@
 #include "font_data.h"
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct {
@@ -13,6 +14,59 @@ typedef struct {
     const unsigned int *off;
     const unsigned char *bits;
 } FontFace;
+
+static const FontFace faces[3];
+
+#ifdef GLIDERLAB_RAYLIB
+#define Camera RaylibCamera
+#include "raylib.h"
+#undef Camera
+
+#define FONT_ATLAS_COLS 16
+#define FONT_CELL_W 40
+#define FONT_CELL_H 24
+static Texture2D font_textures[3];
+
+int text_backend_init(void) {
+    const int rows = (FONT_NGLYPHS + FONT_ATLAS_COLS - 1) / FONT_ATLAS_COLS;
+    for (int fs = 0; fs < 3; fs++) {
+        Image atlas = GenImageColor(FONT_ATLAS_COLS * FONT_CELL_W, rows * FONT_CELL_H, BLANK);
+        if (!atlas.data) {
+            fprintf(stderr, "GlideLab: could not allocate the raylib font atlas\n");
+            return 0;
+        }
+        Color *pixels = (Color *)atlas.data;
+        const FontFace *f = &faces[fs];
+        for (int g = 0; g < FONT_NGLYPHS; g++) {
+            int gx = (g % FONT_ATLAS_COLS) * FONT_CELL_W;
+            int gy = (g / FONT_ATLAS_COLS) * FONT_CELL_H;
+            int gw = f->adv[g] + 2;
+            const unsigned char *bm = f->bits + f->off[g];
+            for (int y = 0; y < f->line; y++)
+                for (int x = 0; x < gw; x++) {
+                    unsigned char a = bm[y * gw + x];
+                    pixels[(gy + y) * atlas.width + gx + x] = (Color){255, 255, 255, a};
+                }
+        }
+        font_textures[fs] = LoadTextureFromImage(atlas);
+        UnloadImage(atlas);
+        if (!IsTextureValid(font_textures[fs])) {
+            fprintf(stderr, "GlideLab: could not upload the raylib font atlas\n");
+            text_backend_shutdown();
+            return 0;
+        }
+        SetTextureFilter(font_textures[fs], TEXTURE_FILTER_BILINEAR);
+    }
+    return 1;
+}
+
+void text_backend_shutdown(void) {
+    for (int i = 0; i < 3; i++) {
+        if (IsTextureValid(font_textures[i])) UnloadTexture(font_textures[i]);
+        font_textures[i] = (Texture2D){0};
+    }
+}
+#endif
 
 static const FontFace faces[3] = {
     {14, 11, font_small_adv, font_small_off, font_small_bits},
@@ -76,6 +130,30 @@ int text_width(const char *s, FontSize fs) {
 int text_draw(Framebuffer *fb, int x, int y, const char *s, uint32_t color, FontSize fs) {
     const FontFace *f = face(fs);
     int x0 = x;
+#ifdef GLIDERLAB_RAYLIB
+    if (fb->accelerated) {
+        int cx0 = fb->cx0 < 0 ? 0 : fb->cx0, cy0 = fb->cy0 < 0 ? 0 : fb->cy0;
+        int cx1 = fb->cx1 > GetScreenWidth() ? GetScreenWidth() : fb->cx1;
+        int cy1 = fb->cy1 > GetScreenHeight() ? GetScreenHeight() : fb->cy1;
+        if (cx1 <= cx0 || cy1 <= cy0) return 0;
+        BeginScissorMode(cx0, cy0, cx1 - cx0, cy1 - cy0);
+        Color tint = {(unsigned char)(color >> 16), (unsigned char)(color >> 8), (unsigned char)color, 255};
+        while (*s) {
+            if (*s == '\n') break;
+            int g = next_glyph(&s);
+            if (g < 0 || g >= FONT_NGLYPHS) continue;
+            int adv = f->adv[g], gw = adv + 2;
+            int gx = (g % FONT_ATLAS_COLS) * FONT_CELL_W;
+            int gy = (g / FONT_ATLAS_COLS) * FONT_CELL_H;
+            Rectangle src = {(float)gx, (float)gy, (float)gw, (float)f->line};
+            DrawTextureRec(font_textures[fs < 0 || fs > 2 ? FONT_NORMAL : fs], src,
+                           (Vector2){(float)(x - 1), (float)y}, tint);
+            x += adv;
+        }
+        EndScissorMode();
+        return x - x0;
+    }
+#endif
     while (*s) {
         if (*s == '\n') break;
         int g = next_glyph(&s);
