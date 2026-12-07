@@ -3,7 +3,7 @@
  *
  * Backends: platform_x11.c (desktop, Xlib + optional MIT-SHM) and
  * platform_headless.c (scripted input, frames written to image files - used
- * for automated UI tests and documentation screenshots).  Porting GliderLab
+ * for automated UI tests and documentation screenshots).  Porting GlideLab
  * to another OS means implementing these few functions.
  */
 #ifndef PLATFORM_H

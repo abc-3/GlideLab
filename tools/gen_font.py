@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 gen_font.py - rasterise DejaVu Sans into anti-aliased glyph atlases for the
-GliderLab software renderer and write src/render/font_data.h.
+GlideLab software renderer and write src/render/font_data.h.
 
 DejaVu fonts are derived from Bitstream Vera (permissive licence, see
 https://dejavu-fonts.github.io/License.html); the generated bitmaps may be

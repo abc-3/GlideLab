@@ -1,4 +1,4 @@
-# GliderLab user materials
+# GlideLab user materials
 # ------------------------
 # Add your own materials here or override built-in ones (same id) without
 # recompiling.  Loaded at start-up by the app and the CLI.  See

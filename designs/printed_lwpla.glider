@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "3D printed LW-PLA glider"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "Single-wall (0.45 mm) LW-PLA wing with a flat-bottom section, printed PLA pod. Parts bonded with CA - PVA will not bond printed plastic."
 hook "Pod" 110.00 0.00 -15.00
 

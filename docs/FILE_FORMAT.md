@@ -6,7 +6,7 @@ A `.glider` file is plain UTF-8 text with one keyword per line, followed by its 
 
 ```
 glider "Kids' first glider"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "Child-friendly: rectangular wing and tail slot into a pre-cut profile fuselage ..."
 hook "Fuselage" 60.00 0.00 -22.00          # part carrying the launch hook, x y z
 

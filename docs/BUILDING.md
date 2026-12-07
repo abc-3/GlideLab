@@ -1,12 +1,12 @@
 # From the simulator to a real glider
 
-GliderLab is built for a loop: **design → simulate → build → measure → re-simulate → fly**. This guide walks through the loop and ends with the magnetic 747 + orbiter release, which is the hardest part of the original conversation.
+GlideLab is built for a loop: **design → simulate → build → measure → re-simulate → fly**. This guide walks through the loop and ends with the magnetic 747 + orbiter release, which is the hardest part of the original conversation.
 
 ## 1. Design with buildable choices
 
 - **Material and stock.** Pick a material (balsa light/medium/hard, cedar, basswood, spruce, plywood, construction paper, copy paper, cardstock, Depron, EPS, foam board, PLA, LW-PLA, PETG, ABS, carbon rod, bamboo), then a **stock thickness**. The thickness list only offers sizes you can buy, such as 1/32, 1/16, 3/32 and 1/8 in balsa, or 0.25 mm paper layers. *Scale (sizes)…* deliberately keeps thicknesses at stock sizes.
 - **Edges.** "Square (as cut)", "Rounded" and "Sanded to airfoil" change both weight and drag. The conversation's advice to "sand the edges" and sand surfaces "extra smooth" shows up directly in the glide ratio.
-- **Glue.** Every joint names its adhesive. GliderLab warns when a glue cannot work:
+- **Glue.** Every joint names its adhesive. GlideLab warns when a glue cannot work:
   - regular CA dissolves EPS and Depron
   - PVA does not bond printed plastic
   - cedar's natural oils weaken PVA and aliphatic bonds unless the wood is sealed (the conversation's point)

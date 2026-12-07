@@ -81,14 +81,14 @@ int plat_is_headless(void) { return 0; }
 int plat_init(const char *title, int w, int h) {
     g_dpy = XOpenDisplay(NULL);
     if (!g_dpy) {
-        fprintf(stderr, "GliderLab: cannot open X display (is DISPLAY set?)\n");
+        fprintf(stderr, "GlideLab: cannot open X display (is DISPLAY set?)\n");
         return 0;
     }
     int scr = DefaultScreen(g_dpy);
     Visual *vis = DefaultVisual(g_dpy, scr);
     int depth = DefaultDepth(g_dpy, scr);
     if (depth < 24 || vis->red_mask != 0xFF0000 || vis->green_mask != 0xFF00 || vis->blue_mask != 0xFF) {
-        fprintf(stderr, "GliderLab: needs a 24/32-bit TrueColor visual (got depth %d)\n", depth);
+        fprintf(stderr, "GlideLab: needs a 24/32-bit TrueColor visual (got depth %d)\n", depth);
     }
     g_win = XCreateSimpleWindow(g_dpy, RootWindow(g_dpy, scr), 0, 0, (unsigned)w, (unsigned)h, 0,
                                 BlackPixel(g_dpy, scr), BlackPixel(g_dpy, scr));

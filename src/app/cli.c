@@ -1,5 +1,5 @@
 /*
- * cli.c - headless command line front end to the GliderLab engine.
+ * cli.c - headless command line front end to the GlideLab engine.
  *
  *   gliderlab-cli presets                       list built-in designs
  *   gliderlab-cli write-presets DIR             write them as .glider files

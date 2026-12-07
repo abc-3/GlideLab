@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "747 + Orbiter stack (airflow trigger)"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "The orbiter rides the 747 on two pairs of 3/16x1/16in N42 magnets. A spring-loaded airfoil trigger on the orbiter's back levers the magnets apart above a set airspeed (armed at tow release)."
 hook "747 fuselage" 400.00 0.00 0.00
 

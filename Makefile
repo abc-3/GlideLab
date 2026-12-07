@@ -1,4 +1,4 @@
-# GliderLab - glider design workshop & flight simulator
+# GlideLab - glider design workshop & flight simulator
 #
 #   make            build the desktop app (X11) and the command-line tool
 #   make cli        build only the headless command-line tool

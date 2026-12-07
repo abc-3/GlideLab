@@ -1,5 +1,5 @@
 /*
- * app.h - GliderLab desktop application state.
+ * app.h - GlideLab desktop application state.
  */
 #ifndef APP_H
 #define APP_H

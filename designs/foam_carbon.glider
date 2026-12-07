@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "Foam & carbon glider"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "3 mm Depron wing and tail on a 3 mm carbon rod boom, bonded with foam-safe CA. Try switching to regular CA or hot glue to see why materials must match the adhesive."
 hook "Carbon boom" 95.00 0.00 -3.00
 

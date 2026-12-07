@@ -471,7 +471,7 @@ static void put_str(SB *sb, const char *key, const char *v) { sb_printf(sb, "  %
 int design_to_string(const Design *d, char *buf, int cap) {
     SB sb = {buf, cap, 0};
     if (buf && cap) buf[0] = 0;
-    sb_printf(&sb, "# GliderLab design file - units: mm, degrees, grams\n");
+    sb_printf(&sb, "# GlideLab design file - units: mm, degrees, grams\n");
     sb_printf(&sb, "glider \"%s\"\n", d->name);
     if (d->author[0]) sb_printf(&sb, "author \"%s\"\n", d->author);
     if (d->notes[0]) sb_printf(&sb, "notes \"%s\"\n", d->notes);

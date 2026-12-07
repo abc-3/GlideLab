@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "Kids' first glider"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "Child-friendly: rectangular wing and tail slot into a pre-cut profile fuselage; white PVA glue; modelling clay nose weight. No knives needed if parts are pre-cut."
 hook "Fuselage" 60.00 0.00 -22.00
 

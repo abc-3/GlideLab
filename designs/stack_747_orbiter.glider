@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "747 + Orbiter stack (timer release)"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "The orbiter rides the 747 on two pairs of 3/16x1/16in N42 magnets. A viscous timer started at tow release fires a rubber kicker that pushes the magnets apart."
 hook "747 fuselage" 400.00 0.00 0.00
 

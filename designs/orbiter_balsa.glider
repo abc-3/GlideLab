@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "NASA Orbiter (balsa)"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "Space Shuttle orbiter profile glider at 1:78. Double-delta sheet wing with reflexed elevons, profile fuselage, nose clay. Magnets in the belly let it ride the 747."
 hook "Orbiter fuselage" 215.00 0.00 0.00
 

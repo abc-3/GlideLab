@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "747 Shuttle Carrier (balsa)"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "Boeing 747 SCA profile glider at 1:78 with exaggerated lift: cambered wing, 8 deg dihedral, oversize stabiliser. The cradle carries magnets for the orbiter."
 hook "747 fuselage" 400.00 0.00 0.00
 

@@ -1,4 +1,4 @@
-# GliderLab physics
+# GlideLab physics
 
 This document describes every model in the engine, the assumptions behind it and how it was checked. The code is in `src/engine`. Equation numbers refer to comments in the code where relevant.
 

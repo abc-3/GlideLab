@@ -1,6 +1,6 @@
-# GliderLab design file - units: mm, degrees, grams
+# GlideLab design file - units: mm, degrees, grams
 glider "Construction paper dart"
-author "GliderLab preset"
+author "GlideLab preset"
 notes "One sheet of construction paper folded into a dart: double-layer delta wing, folded keel, tape across the top, paper clip on the nose and a little up-elevator folded into the trailing edge."
 hook "Keel" 70.00 0.00 -10.00
 

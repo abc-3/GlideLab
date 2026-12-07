@@ -1,5 +1,5 @@
 /*
- * main.c - GliderLab desktop application entry point.
+ * main.c - GlideLab desktop application entry point.
  *
  *   gliderlab [design.glider] [--size W H]
  */
@@ -15,7 +15,7 @@ int main(int argc, char **argv) {
     App *a = calloc(1, sizeof(App));
     if (!a) return 1;
     if (!app_init(a, argc, argv)) {
-        fprintf(stderr, "GliderLab: initialisation failed\n");
+        fprintf(stderr, "GlideLab: initialisation failed\n");
         return 1;
     }
     const double target = 1.0 / 60.0;

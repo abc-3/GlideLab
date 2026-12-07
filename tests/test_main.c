@@ -1,5 +1,5 @@
 /*
- * test_main.c - GliderLab engine test suite.
+ * test_main.c - GlideLab engine test suite.
  *
  * Covers numerics, materials, file format, geometry & mass properties, the
  * magnet and airfoil models, physics invariants (free fall, energy, momentum

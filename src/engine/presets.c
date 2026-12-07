@@ -48,7 +48,7 @@ static int join(Design *d, const char *name, int a, int b, JointStyle st, const 
 static void build_orbiter(Design *d, int cedar) {
     const char *G = "Orbiter";
     design_init(d, cedar ? "NASA Orbiter (cedar)" : "NASA Orbiter (balsa)");
-    snprintf(d->author, sizeof d->author, "GliderLab preset");
+    snprintf(d->author, sizeof d->author, "GlideLab preset");
     snprintf(d->notes, sizeof d->notes,
              "Space Shuttle orbiter profile glider at 1:78. Double-delta sheet wing with reflexed elevons, "
              "profile fuselage, nose clay. Magnets in the belly let it ride the 747.");
@@ -127,7 +127,7 @@ static void build_orbiter(Design *d, int cedar) {
 static void build_carrier(Design *d) {
     const char *G = "747";
     design_init(d, "747 Shuttle Carrier (balsa)");
-    snprintf(d->author, sizeof d->author, "GliderLab preset");
+    snprintf(d->author, sizeof d->author, "GlideLab preset");
     snprintf(d->notes, sizeof d->notes,
              "Boeing 747 SCA profile glider at 1:78 with exaggerated lift: cambered wing, 8 deg dihedral, "
              "oversize stabiliser. The cradle carries magnets for the orbiter.");
@@ -300,7 +300,7 @@ static void build_stack(Design *d, int trigger) {
 static void build_kids(Design *d) {
     const char *G = "Glider";
     design_init(d, "Kids' first glider");
-    snprintf(d->author, sizeof d->author, "GliderLab preset");
+    snprintf(d->author, sizeof d->author, "GlideLab preset");
     snprintf(d->notes, sizeof d->notes,
              "Child-friendly: rectangular wing and tail slot into a pre-cut profile fuselage; white PVA glue; "
              "modelling clay nose weight. No knives needed if parts are pre-cut.");
@@ -373,7 +373,7 @@ static void build_kids(Design *d) {
 static void build_paper(Design *d) {
     const char *G = "Paper";
     design_init(d, "Construction paper dart");
-    snprintf(d->author, sizeof d->author, "GliderLab preset");
+    snprintf(d->author, sizeof d->author, "GlideLab preset");
     snprintf(d->notes, sizeof d->notes,
              "One sheet of construction paper folded into a dart: double-layer delta wing, folded keel, tape "
              "across the top, paper clip on the nose and a little up-elevator folded into the trailing edge.");
@@ -424,7 +424,7 @@ static void build_paper(Design *d) {
 static void build_printed(Design *d) {
     const char *G = "Printed";
     design_init(d, "3D printed LW-PLA glider");
-    snprintf(d->author, sizeof d->author, "GliderLab preset");
+    snprintf(d->author, sizeof d->author, "GlideLab preset");
     snprintf(d->notes, sizeof d->notes,
              "Single-wall (0.45 mm) LW-PLA wing with a flat-bottom section, printed PLA pod. Parts bonded with CA - "
              "PVA will not bond printed plastic.");
@@ -509,7 +509,7 @@ static void build_printed(Design *d) {
 static void build_foam(Design *d) {
     const char *G = "Foamie";
     design_init(d, "Foam & carbon glider");
-    snprintf(d->author, sizeof d->author, "GliderLab preset");
+    snprintf(d->author, sizeof d->author, "GlideLab preset");
     snprintf(d->notes, sizeof d->notes,
              "3 mm Depron wing and tail on a 3 mm carbon rod boom, bonded with foam-safe CA. Try switching to "
              "regular CA or hot glue to see why materials must match the adhesive.");

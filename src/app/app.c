@@ -227,7 +227,7 @@ void app_set_design(App *a, const Design *d, const char *path) {
         free(tmp);
     }
     char title[160];
-    snprintf(title, sizeof title, "GliderLab - %s", a->design.name);
+    snprintf(title, sizeof title, "GlideLab - %s", a->design.name);
     plat_set_title(title);
 }
 
@@ -351,7 +351,7 @@ static void top_bar(App *a) {
     /* logo: a little glider */
     draw_fill_tri2d(fb, 14, 22, 34, 14, 30, 22, COL_ACCENT, 255);
     draw_fill_tri2d(fb, 10, 20, 40, 20, 24, 26, 0x9FD0FF, 255);
-    text_draw(fb, 46, 10, "GliderLab", COL_TEXT, FONT_LARGE);
+    text_draw(fb, 46, 10, "GlideLab", COL_TEXT, FONT_LARGE);
     int mode = a->mode;
     if (ui_tabs(ui, rect(170, 4, 480, 33), k_modes, MODE_COUNT, &mode)) {
         a->mode = (AppMode)mode;
@@ -452,7 +452,7 @@ static void modal_frame(App *a) {
     }
     ui->modal = r;
     ui->layer = 1;
-    const char *titles[] = {"", "New design - start from a preset", "Open design", "Save design as", "GliderLab help",
+    const char *titles[] = {"", "New design - start from a preset", "Open design", "Save design as", "GlideLab help",
                             "Import a glider into this design", "Scale a glider (sizes)"};
     ui_panel(ui, r, titles[a->modal]);
     if (ui_button(ui, rect(r.x + r.w - 30, r.y + 3, 24, 20), "x", BTN_FLAT) || input_key(&a->in, KEY_ESC)) {
@@ -581,7 +581,7 @@ static void modal_frame(App *a) {
                           COL_DIM, FONT_SMALL, 3);
     } else if (a->modal == MODAL_HELP) {
         static const char *help =
-            "GliderLab turns a glider design into real, buildable parts and simulates how it will fly.\n\n"
+            "GlideLab turns a glider design into real, buildable parts and simulates how it will fly.\n\n"
             "WORKFLOW  1) Workshop: pick parts, materials, sheet stock, glue and joints. The analysis panel shows "
             "weight, balance point, trim speed, glide ratio, stability modes and the strength of every joint. "
             "2) Flight test: launch by hand, catapult or high-start in a field, gym or on a hill and watch what "
@@ -659,7 +659,7 @@ int app_init(App *a, int argc, char **argv) {
             i += 2;
         } else if (argv[i][0] != '-') open_path = argv[i];
     }
-    if (!plat_init("GliderLab", W, H)) return 0;
+    if (!plat_init("GlideLab", W, H)) return 0;
     if (!fb_init(&a->fb, W, H)) return 0;
     a->undo = calloc(UNDO_MAX, sizeof(Design));
     a->as = calloc(1, sizeof(Assembly));

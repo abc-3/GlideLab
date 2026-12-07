@@ -1,8 +1,8 @@
-# GliderLab
+# GlideLab
 
-GliderLab is a desktop workshop and flight simulator for real model gliders. You design a glider from real materials, fly it in a physics simulation, and export the templates and build sheet to make it. After building, you type your real measured weights back in, so the simulator matches the model on your workbench.
+GlideLab is a desktop workshop and flight simulator for real model gliders. You design a glider from real materials, fly it in a physics simulation, and export the templates and build sheet to make it. After building, you type your real measured weights back in, so the simulator matches the model on your workbench.
 
-GliderLab brings a balsa Space Shuttle orbiter and a 747 carrier glider together in a hands-on design workflow. Both gliders, their magnetic connection and a spring-loaded release trigger are included as ready-to-fly designs.
+GlideLab brings a balsa Space Shuttle orbiter and a 747 carrier glider together in a hands-on design workflow. Both gliders, their magnetic connection and a spring-loaded release trigger are included as ready-to-fly designs.
 
 ![Workshop](docs/img/workshop.png)
 
@@ -42,7 +42,7 @@ Press **F1** in the app for help.
 
 ## How the conversation maps onto the app
 
-| In the conversation | In GliderLab |
+| In the conversation | In GlideLab |
 |---|---|
 | Balsa orbiter with a delta wing, dihedral and a vertical stabiliser | *NASA Orbiter (balsa)* preset: double-delta sheet wing, profile fuselage traced from the real orbiter, reflexed elevons |
 | "Dimensions that optimise the glider for distance", 12–24 in span, tail area 20–25 %, fin 20–30 % of fuselage length, CG at 25–30 % chord, 1/16–1/8 in wing sheet | *Checks* tab tests every guideline; the speed polar shows best glide speed; **Balance & trim** |
@@ -136,7 +136,7 @@ GLIDERLAB_SCRIPT="wait 30; shot workshop.ppm; key f3; key space; wait 240; shot 
 
 ## Accuracy and limits
 
-GliderLab aims to be *right about trends and in the right ballpark for numbers*. It is not a CFD code. Before you trust a prediction with a precious model:
+GlideLab aims to be *right about trends and in the right ballpark for numbers*. It is not a CFD code. Before you trust a prediction with a precious model:
 
 - Balsa density varies by two to one between sheets. Weigh your parts and enter the measured masses; this is the single biggest accuracy improvement.
 - Airfoil and finite-wing aerodynamics use empirical low-Reynolds-number fits plus strip theory with lifting-line corrections. Expect about 10–20 % error on glide ratio and sink rate.
