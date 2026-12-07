@@ -1,0 +1,83 @@
+# GliderLab design file - units: mm, degrees, grams
+glider "NASA Orbiter (balsa)"
+author "GliderLab preset"
+notes "Space Shuttle orbiter profile glider at 1:78. Double-delta sheet wing with reflexed elevons, profile fuselage, nose clay. Magnets in the belly let it ride the 747."
+hook "Orbiter fuselage" 215.00 0.00 0.00
+
+part body "Orbiter fuselage"
+  group "Orbiter"
+  pos 0.00 0.00 0.00
+  color F2F2EE 222222
+  body profile
+  size 470.00 1.59 60.00
+  shape 0.200 0.400 0.600
+  build solid
+  material "balsa_light"
+  wall 1.00
+  infill 10.0
+  outline 0.00 18.00 9.40 30.00 23.50 38.40 47.00 46.20 65.80 54.00 84.60 58.20 117.50 60.00 376.00 60.00 404.20 63.00 451.20 61.20 470.00 51.60 470.00 24.00 458.25 14.40 470.00 6.00 465.30 0.00 47.00 0.00 23.50 3.00 7.05 9.00
+  stripe 0.000 0.160
+end
+
+part surface "Orbiter wing"
+  group "Orbiter"
+  pos 110.00 0.00 0.00
+  color F2F2EE 1E1E1E
+  role wing
+  mirror 1
+  roll 0.00
+  incidence 0.00
+  root_chord 300.00
+  panel 30.50 156.51 78.00 3.00 0.00
+  panel 122.00 34.51 45.00 3.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.587
+  layers 1
+  edges rounded airfoiled
+  flap 0.220 -9.50 0.00 0.250 1.000
+  center_joint brace aliphatic
+end
+
+part surface "Orbiter fin"
+  group "Orbiter"
+  pos 335.00 0.00 60.00
+  color F2F2EE F2F2EE
+  role fin
+  mirror 0
+  roll 90.00
+  incidence 0.00
+  root_chord 115.00
+  panel 80.00 45.00 45.00 0.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.270
+  layers 1
+  edges rounded airfoiled
+end
+
+part ballast "Orbiter nose clay"
+  group "Orbiter"
+  pos 14.00 0.00 22.00
+  item clay 1 0.20
+end
+
+joint "Orbiter wing mount"
+  parts "Orbiter fuselage" "Orbiter wing"
+  style saddle
+  adhesive aliphatic
+end
+
+joint "Orbiter fin mount"
+  parts "Orbiter fuselage" "Orbiter fin"
+  style butt
+  adhesive aliphatic
+end
+
+joint "Orbiter nose clay"
+  parts "Orbiter fuselage" "Orbiter nose clay"
+  style lap
+  adhesive tape
+end

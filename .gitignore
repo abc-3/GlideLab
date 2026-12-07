@@ -1,0 +1,11 @@
+# build outputs
+build/
+gliderlab
+gliderlab-cli
+gliderlab-test
+gliderlab-headless
+# user outputs
+plans/
+flightlog.txt
+flight_*.csv
+*.ppm

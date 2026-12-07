@@ -1,0 +1,101 @@
+# GliderLab design file - units: mm, degrees, grams
+glider "Kids' first glider"
+author "GliderLab preset"
+notes "Child-friendly: rectangular wing and tail slot into a pre-cut profile fuselage; white PVA glue; modelling clay nose weight. No knives needed if parts are pre-cut."
+hook "Fuselage" 60.00 0.00 -22.00
+
+part body "Fuselage"
+  group "Glider"
+  pos 0.00 0.00 0.00
+  body profile
+  size 300.00 3.17 28.00
+  shape 0.200 0.400 0.500
+  build solid
+  material "balsa_medium"
+  wall 1.00
+  infill 10.0
+  outline 0.00 0.00 300.00 0.00 300.00 -6.16 120.00 -8.40 48.00 -23.80 12.00 -28.00 0.00 -19.60
+end
+
+part surface "Wing"
+  group "Glider"
+  pos 70.00 0.00 0.00
+  role wing
+  mirror 1
+  roll 0.00
+  incidence 1.50
+  root_chord 70.00
+  panel 160.00 70.00 0.00 7.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.587
+  layers 1
+  edges rounded rounded
+  center_joint continuous pva
+end
+
+part surface "Stabilizer"
+  group "Glider"
+  pos 245.00 0.00 0.00
+  role hstab
+  mirror 1
+  roll 0.00
+  incidence 0.00
+  root_chord 45.00
+  panel 70.00 45.00 0.00 0.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.270
+  layers 1
+  edges rounded rounded
+  center_joint continuous pva
+end
+
+part surface "Fin"
+  group "Glider"
+  pos 250.00 0.00 0.00
+  role fin
+  mirror 0
+  roll 90.00
+  incidence 0.00
+  root_chord 45.00
+  panel 45.00 28.00 30.00 0.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.270
+  layers 1
+  edges rounded rounded
+end
+
+part ballast "Nose clay"
+  group "Glider"
+  pos 10.00 0.00 -18.00
+  item clay 1 2.00
+end
+
+joint "Wing slot"
+  parts "Fuselage" "Wing"
+  style slot
+  adhesive pva
+end
+
+joint "Stab slot"
+  parts "Fuselage" "Stabilizer"
+  style slot
+  adhesive pva
+end
+
+joint "Fin tab"
+  parts "Fuselage" "Fin"
+  style butt
+  adhesive pva
+end
+
+joint "Clay"
+  parts "Fuselage" "Nose clay"
+  style lap
+  adhesive tape
+end

@@ -1,0 +1,221 @@
+# GliderLab design file - units: mm, degrees, grams
+glider "747 + Orbiter stack (timer release)"
+author "GliderLab preset"
+notes "The orbiter rides the 747 on two pairs of 3/16x1/16in N42 magnets. A viscous timer started at tow release fires a rubber kicker that pushes the magnets apart."
+hook "747 fuselage" 400.00 0.00 0.00
+
+part body "747 fuselage"
+  group "747"
+  pos 0.00 0.00 0.00
+  color E8EEF2 1F4E9A
+  body profile
+  size 900.00 2.38 100.00
+  shape 0.200 0.400 0.700
+  build solid
+  material "balsa_light"
+  wall 1.00
+  infill 10.0
+  outline 0.00 40.00 9.00 56.00 27.00 72.00 54.00 88.00 90.00 97.00 144.00 100.00 216.00 98.00 270.00 84.00 324.00 80.00 720.00 80.00 900.00 76.00 900.00 62.00 810.00 48.00 702.00 16.00 630.00 0.00 135.00 0.00 54.00 6.00 18.00 20.00
+  stripe 0.420 0.050
+end
+
+part surface "747 wing"
+  group "747"
+  pos 350.00 0.00 14.00
+  color D8DDE2 C8CDD2
+  role wing
+  mirror 1
+  roll 0.00
+  incidence 2.00
+  root_chord 240.00
+  panel 132.00 129.24 40.00 8.00 0.00
+  panel 268.00 64.80 38.00 8.00 -2.00
+  airfoil cambered_plate 4.00 4.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 2.381
+  layers 1
+  edges rounded airfoiled
+  center_joint brace aliphatic
+end
+
+part surface "747 stabiliser"
+  group "747"
+  pos 760.00 0.00 62.00
+  color D8DDE2 D8DDE2
+  role hstab
+  mirror 1
+  roll 0.00
+  incidence -2.00
+  root_chord 95.00
+  panel 158.00 40.00 35.00 7.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.587
+  layers 1
+  edges rounded airfoiled
+  flap 0.300 0.00 0.00 0.000 1.000
+  center_joint continuous pva
+end
+
+part surface "747 fin"
+  group "747"
+  pos 700.00 0.00 78.00
+  color E8EEF2 E8EEF2
+  role fin
+  mirror 0
+  roll 90.00
+  incidence 0.00
+  root_chord 170.00
+  panel 135.00 65.00 45.00 0.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.587
+  layers 1
+  edges rounded airfoiled
+end
+
+part body "747 cradle"
+  group "747"
+  pos 455.00 0.00 118.00
+  body stick
+  size 80.00 6.35 38.00
+  shape 0.200 0.400 0.500
+  build solid
+  material "balsa_hard"
+  wall 1.00
+  infill 10.0
+end
+
+part ballast "747 nose clay"
+  group "747"
+  pos 22.00 0.00 40.00
+  item clay 1 0.50
+end
+
+part body "Orbiter fuselage"
+  group "Orbiter"
+  pos 213.02 0.00 118.00
+  color F2F2EE 222222
+  body profile
+  size 470.00 1.59 60.00
+  shape 0.200 0.400 0.600
+  build solid
+  material "balsa_light"
+  wall 1.00
+  infill 10.0
+  outline 0.00 18.00 9.40 30.00 23.50 38.40 47.00 46.20 65.80 54.00 84.60 58.20 117.50 60.00 376.00 60.00 404.20 63.00 451.20 61.20 470.00 51.60 470.00 24.00 458.25 14.40 470.00 6.00 465.30 0.00 47.00 0.00 23.50 3.00 7.05 9.00
+  stripe 0.000 0.160
+end
+
+part surface "Orbiter wing"
+  group "Orbiter"
+  pos 323.02 0.00 118.00
+  color F2F2EE 1E1E1E
+  role wing
+  mirror 1
+  roll 0.00
+  incidence 2.00
+  root_chord 300.00
+  panel 30.50 156.51 78.00 3.00 0.00
+  panel 122.00 34.51 45.00 3.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.587
+  layers 1
+  edges rounded airfoiled
+  flap 0.220 -9.50 0.00 0.250 1.000
+  center_joint brace aliphatic
+end
+
+part surface "Orbiter fin"
+  group "Orbiter"
+  pos 548.02 0.00 178.00
+  color F2F2EE F2F2EE
+  role fin
+  mirror 0
+  roll 90.00
+  incidence 0.00
+  root_chord 115.00
+  panel 80.00 45.00 45.00 0.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "balsa_light"
+  sheet_t 1.270
+  layers 1
+  edges rounded airfoiled
+end
+
+part ballast "Orbiter nose clay"
+  group "Orbiter"
+  pos 227.02 0.00 140.00
+  item clay 1 0.20
+end
+
+joint "747 wing slot"
+  parts "747 fuselage" "747 wing"
+  style slot
+  adhesive aliphatic
+end
+
+joint "747 stab slot"
+  parts "747 fuselage" "747 stabiliser"
+  style slot
+  adhesive aliphatic
+end
+
+joint "747 fin mount"
+  parts "747 fuselage" "747 fin"
+  style butt
+  adhesive aliphatic
+end
+
+joint "747 cradle mount"
+  parts "747 fuselage" "747 cradle"
+  style butt
+  adhesive epoxy
+end
+
+joint "747 nose clay"
+  parts "747 fuselage" "747 nose clay"
+  style lap
+  adhesive tape
+end
+
+joint "Orbiter wing mount"
+  parts "Orbiter fuselage" "Orbiter wing"
+  style saddle
+  adhesive aliphatic
+end
+
+joint "Orbiter fin mount"
+  parts "Orbiter fuselage" "Orbiter fin"
+  style butt
+  adhesive aliphatic
+end
+
+joint "Orbiter nose clay"
+  parts "Orbiter fuselage" "Orbiter nose clay"
+  style lap
+  adhesive tape
+end
+
+joint "Orbiter magnets"
+  parts "747 cradle" "Orbiter fuselage"
+  style magnet
+  adhesive epoxy
+  at 495.00 0.00 118.00
+  normal 0.0000 0.0000 1.0000
+  axis 1.0000 0.0000 0.0000
+  bond 60.00 6.00
+  magnet N42 4.762 1.587 2 60.00
+  cover 0.300 0.700
+  counterpart magnet 1.000
+  friction 0.300
+  pegs 3.000
+  release timer
+  timer 2.00 6.00
+end

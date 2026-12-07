@@ -1,0 +1,119 @@
+# GliderLab design file - units: mm, degrees, grams
+glider "Foam & carbon glider"
+author "GliderLab preset"
+notes "3 mm Depron wing and tail on a 3 mm carbon rod boom, bonded with foam-safe CA. Try switching to regular CA or hot glue to see why materials must match the adhesive."
+hook "Carbon boom" 95.00 0.00 -3.00
+
+part body "Carbon boom"
+  group "Foamie"
+  pos 0.00 0.00 0.00
+  body stick
+  size 480.00 3.00 3.00
+  shape 0.200 0.400 0.500
+  build solid
+  material "carbon_rod"
+  wall 1.00
+  infill 10.0
+end
+
+part body "Wing pylon"
+  group "Foamie"
+  pos 30.00 0.00 12.00
+  body stick
+  size 120.00 3.00 12.00
+  shape 0.200 0.400 0.500
+  build solid
+  material "depron"
+  wall 1.00
+  infill 10.0
+end
+
+part surface "Depron wing"
+  group "Foamie"
+  pos 70.00 0.00 12.00
+  role wing
+  mirror 1
+  roll 0.00
+  incidence 2.00
+  root_chord 130.00
+  panel 228.00 130.00 0.00 3.00 0.00
+  panel 152.00 91.00 3.67 12.00 -1.50
+  airfoil cambered_plate 4.00 4.00
+  structure sheet
+  material "depron"
+  sheet_t 3.000
+  layers 1
+  edges rounded airfoiled
+  center_joint tape_wrap ca_foamsafe
+end
+
+part surface "Depron stab"
+  group "Foamie"
+  pos 410.00 0.00 0.00
+  role hstab
+  mirror 1
+  roll 0.00
+  incidence 1.75
+  root_chord 70.00
+  panel 130.00 42.00 3.08 0.00 -1.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "depron"
+  sheet_t 3.000
+  layers 1
+  edges rounded airfoiled
+  center_joint continuous pva
+end
+
+part surface "Depron fin"
+  group "Foamie"
+  pos 415.00 0.00 0.00
+  role fin
+  mirror 0
+  roll 90.00
+  incidence 0.00
+  root_chord 70.00
+  panel 80.00 40.00 30.00 0.00 0.00
+  airfoil flat_plate 4.00 0.00
+  structure sheet
+  material "depron"
+  sheet_t 3.000
+  layers 1
+  edges rounded airfoiled
+end
+
+part ballast "Nose lead"
+  group "Foamie"
+  pos 5.00 0.00 -2.00
+  item lead 1 12.00
+end
+
+joint "Pylon"
+  parts "Carbon boom" "Wing pylon"
+  style slot
+  adhesive ca_foamsafe
+end
+
+joint "Wing on pylon"
+  parts "Wing pylon" "Depron wing"
+  style saddle
+  adhesive uhu_por
+end
+
+joint "Stab"
+  parts "Carbon boom" "Depron stab"
+  style saddle
+  adhesive ca_foamsafe
+end
+
+joint "Fin"
+  parts "Carbon boom" "Depron fin"
+  style butt
+  adhesive ca_foamsafe
+end
+
+joint "Lead"
+  parts "Carbon boom" "Nose lead"
+  style lap
+  adhesive epoxy
+end

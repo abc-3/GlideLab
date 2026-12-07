@@ -1,0 +1,37 @@
+# GliderLab user materials
+# ------------------------
+# Add your own materials here or override built-in ones (same id) without
+# recompiling.  Loaded at start-up by the app and the CLI.  See
+# docs/FILE_FORMAT.md for every key.  Units: density kg/m3, E GPa,
+# strengths MPa, roughness micrometres, stock thicknesses mm.
+
+material balsa_contest
+  name = "Balsa, contest (4.5 lb/ft3)"
+  class = wood
+  density = 72
+  E = 1.5                 # along the grain
+  E_cross = 0.05
+  mor = 8
+  mor_cross = 0.35
+  shear = 0.8
+  tension_cross = 0.3
+  roughness = 30
+  glue_factor = 1.0
+  stock_mm = 0.79 1.59 2.38 3.18
+  notes = "Hand-picked featherweight sheet for indoor and contest gliders."
+end
+
+material poster_board
+  name = "Poster board (~300 gsm)"
+  class = paper
+  density = 650
+  E = 3.0
+  E_cross = 2.0
+  mor = 20
+  mor_cross = 12
+  shear = 3
+  tension_cross = 0.4
+  roughness = 25
+  stock_mm = 0.45
+  notes = "Stiff school poster board - good for fins and fuselage keels."
+end

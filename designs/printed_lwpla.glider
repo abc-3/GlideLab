@@ -1,0 +1,106 @@
+# GliderLab design file - units: mm, degrees, grams
+glider "3D printed LW-PLA glider"
+author "GliderLab preset"
+notes "Single-wall (0.45 mm) LW-PLA wing with a flat-bottom section, printed PLA pod. Parts bonded with CA - PVA will not bond printed plastic."
+hook "Pod" 110.00 0.00 -15.00
+
+part body "Pod"
+  group "Printed"
+  pos 0.00 0.00 0.00
+  body loft
+  size 420.00 26.00 30.00
+  shape 0.200 0.550 0.600
+  build printed
+  material "lw_pla"
+  wall 0.60
+  infill 0.0
+end
+
+part surface "Printed wing"
+  group "Printed"
+  pos 135.00 0.00 15.00
+  role wing
+  mirror 1
+  roll 0.00
+  incidence 1.50
+  root_chord 115.00
+  panel 350.00 69.00 1.88 5.00 -1.00
+  airfoil flat_bottom 8.00 3.00
+  structure printed
+  material "lw_pla"
+  sheet_t 1.587
+  layers 1
+  wall 0.45
+  infill 0.0
+  edges rounded airfoiled
+  center_joint butt ca
+end
+
+part surface "Printed stab"
+  group "Printed"
+  pos 360.00 0.00 5.00
+  role hstab
+  mirror 1
+  roll 0.00
+  incidence -1.00
+  root_chord 60.00
+  panel 120.00 36.00 2.86 0.00 -1.00
+  airfoil symmetric 6.00 0.00
+  structure printed
+  material "lw_pla"
+  sheet_t 1.270
+  layers 1
+  wall 0.45
+  infill 0.0
+  edges rounded airfoiled
+  center_joint continuous pva
+end
+
+part surface "Printed fin"
+  group "Printed"
+  pos 355.00 0.00 8.00
+  role fin
+  mirror 0
+  roll 90.00
+  incidence 0.00
+  root_chord 65.00
+  panel 70.00 35.00 30.00 0.00 0.00
+  airfoil symmetric 6.00 0.00
+  structure printed
+  material "lw_pla"
+  sheet_t 1.270
+  layers 1
+  wall 0.45
+  infill 8.0
+  edges rounded airfoiled
+end
+
+part ballast "Nose weight"
+  group "Printed"
+  pos 20.00 0.00 0.00
+  item lead 1 12.50
+end
+
+joint "Wing saddle"
+  parts "Pod" "Printed wing"
+  style saddle
+  adhesive ca
+end
+
+joint "Stab saddle"
+  parts "Pod" "Printed stab"
+  style saddle
+  adhesive ca
+end
+
+joint "Fin slot"
+  parts "Pod" "Printed fin"
+  style slot
+  adhesive ca
+end
+
+joint "Nose weight"
+  parts "Pod" "Nose weight"
+  style lap
+  adhesive epoxy
+end
